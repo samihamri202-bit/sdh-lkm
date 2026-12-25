@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نور الصوت | المنصة الإسلامية للصوتيات والأناشيد</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #070b14;
+      --bg-sidebar: #0b1120;
+      --bg-card: #111827;
+      --bg-hover: #1e293b;
+      --accent: #10b981;
+      --accent-glow: rgba(16, 185, 129, 0.25);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { background-color: var(--bg-main); color: var(--text-main); padding-bottom: 120px; }
+    
+    header {
+      background: linear-gradient(135deg, #064e3b 0%, #070b14 100%);
+      padding: 25px 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .logo h1 { font-size: 1.9rem; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+    .logo span { color: var(--accent); }
+    .logo p { color: var(--text-muted); font-size: 0.92rem; }
+    
+    .btn-add {
+      background: var(--accent);
+      color: #022c22;
+      border: none;
+      padding: 11px 22px;
+      border-radius: 50px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 15px var(--accent-glow);
+      transition: 0.2s;
+    }
+    .btn-add:hover { background: #34d399; transform: translateY(-2px); }
+
+    .container { max-width: 1100px; margin: 25px auto; padding: 0 20px; }
+    
+    .controls-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: var(--bg-card);
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); }
+
+    .categories {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .cat-btn {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 7px 16px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .cat-btn.active, .cat-btn:hover {
+      background: var(--accent);
+      color: #022c22;
+      border-color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--bg-card);
+      border-radius: 16px;
+      padding: 20px;
+      transition: 0.25s;
+      border: 1px solid rgba(255,255,255,0.06);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card:hover { background: var(--bg-hover); transform: translateY(-4px); }
+    .card.active { border-color: var(--accent); background: #0f2924; box-shadow: 0 0 20px rgba(16, 185, 129, 0.15); }
+    
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .play-icon {
+      width: 46px; height: 46px;
+      background: var(--accent);
+      color: #022c22;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; font-weight: bold;
+    }
+    .badge {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .card h3 { font-size: 1.08rem; margin-bottom: 6px; line-height: 1.4; }
+    .card p { color: var(--text-muted); font-size: 0.88rem; }
+
+    .player-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #0b1120;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 20px; flex-wrap: wrap; z-index: 100;
+    }
+    .now-playing { min-width: 220px; }
+    .now-playing h4 { font-size: 1rem; color: var(--accent); margin-bottom: 2px; }
+    .now-playing span { font-size: 0.85rem; color: var(--text-muted); }
+    audio { flex: 1; min-width: 260px; height: 42px; border-radius: 8px; }
+
+    .modal {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.82);
+      align-items: center; justify-content: center;
+      padding: 20px; z-index: 200;
+    }
+    .modal-content {
+      background: var(--bg-card);
+      padding: 26px; border-radius: 20px;
+      width: 100%; max-width: 450px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .modal-content h2 { margin-bottom: 16px; font-size: 1.3rem; }
+    .modal-content input {
+      width: 100%; padding: 12px 14px; margin-bottom: 12px;
+      border-radius: 10px; border: 1px solid rgba(255,255,255,0.15);
+      background: var(--bg-main); color: #fff; font-size: 0.95rem;
+    }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+    .btn-cancel { background: #334155; color: #fff; border: none; padding: 10px 18px; border-radius: 50px; cursor: pointer; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <h1>نور <span>الصوت</span></h1>
+    <p>منصتك الإسلامية المتكاملة للأناشيد والتلاوات الخاشعة</p>
+  </div>
+  <button class="btn-add" onclick="openModal()">+ إضافة أنشودة برابط مباشر</button>
+</header>
+
+<div class="container">
+  <div class="controls-row">
+    <input type="text" class="search-box" id="searchInput" placeholder="ابحث باسم الأنشودة، السورة، أو المنشد..." onkeyup="renderList()">
+  </div>
+
+  <div class="categories" id="categoryBar">
+    <button class="cat-btn active" onclick="filterCategory('الكل', this)">الكل</button>
+    <button class="cat-btn" onclick="filterCategory('أناشيد إسلامية', this)">أناشيد إسلامية</button>
+    <button class="cat-btn" onclick="filterCategory('القرآن الكريم', this)">القرآن الكريم</button>
+    <button class="cat-btn" onclick="filterCategory('إذاعات مباشرة', this)">إذاعات مباشرة</button>
+  </div>
+
+  <div class="grid" id="nasheedGrid"></div>
+</div>
+
+<div class="player-bar">
+  <div class="now-playing">
+    <h4 id="currentTitle">اختر مقطعاً للاستماع</h4>
+    <span id="currentArtist">المشغل الصوتي جاهز</span>
+  </div>
+  <audio id="audioPlayer" controls preload="none"></audio>
+</div>
+
+<div class="modal" id="addModal">
+  <div class="modal-content">
+    <h2>إضافة أنشودة جديدة</h2>
+    <input type="text" id="newTitle" placeholder="اسم الأنشودة (مثلاً: سوف نبقى هنا)">
+    <input type="text" id="newArtist" placeholder="اسم المنشد">
+    <input type="text" id="newCategory" placeholder="التصنيف (أناشيد إسلامية)">
+    <input type="url" id="newUrl" placeholder="رابط ملف MP3 المباشر (ينتهي بـ .mp3)">
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">إلغاء</button>
+      <button class="btn-add" onclick="addNasheed()">حفظ وتشغيل</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const masterTracks = [
+    {
+      title: "طلع البدر علينا",
+      artist: "مشاري راشد العفاسي",
+      category: "أناشيد إسلامية",
+      url: "https://githubusercontent.com"
+    },
+    {
+      title: "رحمن يا رحمن",
+      artist: "مشاري راشد العفاسي",
+      category: "أناشيد إسلامية",
+      url: "https://githubusercontent.com"
+    },
+    {
+      title: "مولاي صلي وسلم دائماً أبداً",
+      artist: "ماهر زين (بدون موسيقى)",
+      category: "أناشيد إسلامية",
+      url: "https://githubusercontent.com"
+    },
+    {
+      title: "يا نبي سلام عليك",
+      artist: "ماهر زين (بدون موسيقى)",
+      category: "أناشيد إسلامية",
+      url: "https://githubusercontent.com"
+    },
+    {
+      title: "سورة الفاتحة - تلاوة خاشعة",
+      artist: "مشاري راشد العفاسي",
+      category: "القرآن الكريم",
+      url: "https://mp3quran.net"
+    },
+    {
+      title: "سورة الرحمن",
+      artist: "ماهر المعيقلي",
+      category: "القرآن الكريم",
+      url: "https://mp3quran.net"
+    },
+    {
+      title: "سورة الملك",
+      artist: "ياسر الدوسري",
+      category: "القرآن الكريم",
+      url: "https://mp3quran.net"
+    },
+    {
+      title: "سورة الكهف كاملة",
+      artist: "إسلام صبحي",
+      category: "القرآن الكريم",
+      url: "https://mp3quran.net"
+    },
+    {
+      title: "إذاعة القرآن الكريم - بث مباشر",
+      artist: "بث إذاعي متواصل 24 ساعة",
+      category: "إذاعات مباشرة",
+      url: "https://radiojar.com"
+    }
+  ];
+
+  let customTracks = JSON.parse(localStorage.getItem('noor_custom_tracks_v3')) || [];
+  let allTracks = [...customTracks, ...masterTracks];
+  let currentCategory = 'الكل';
+  let activeUrl = '';
+
+  function filterCategory(cat, btn) {
+    currentCategory = cat;
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderList();
+  }
+
+  function renderList() {
+    const grid = document.getElementById('nasheedGrid');
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    grid.innerHTML = '';
+
+    allTracks.forEach((item) => {
+      const matchesSearch = item.title.toLowerCase().includes(query) || item.artist.toLowerCase().includes(query);
